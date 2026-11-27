@@ -1,0 +1,46 @@
+name: Validate Pocket Ledger on Oracle
+on:
+  push:
+    branches: [verify-oracle]
+permissions:
+  contents: read
+jobs:
+  native-oracle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Start an isolated Oracle Free database
+        run: |
+          docker run -d --name ledger-db --shm-size=1g \
+            -e ORACLE_RANDOM_PASSWORD=yes \
+            -v "$GITHUB_WORKSPACE/sql:/project/sql:ro" \
+            gvenzl/oracle-free:23-slim-faststart
+          for i in $(seq 1 80); do
+            if docker exec ledger-db healthcheck.sh >/dev/null 2>&1; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - name: Run schema, data load, views, PL/SQL and all six assertions
+        run: |
+          set -eo pipefail
+          db_password="$(openssl rand -hex 12)"
+          echo "::add-mask::$db_password"
+          docker exec ledger-db createAppUser ledger "$db_password" FREEPDB1
+          docker exec -i -w /tmp ledger-db sqlplus -s -L "ledger/$db_password@localhost/FREEPDB1" <<'SQL' > native-oracle.txt
+          SET PAGESIZE 100
+          SET LINESIZE 200
+          @/project/sql/oracle/run.sql
+          EXIT SUCCESS
+          SQL
+          if grep -E '(^|[[:space:]])(ORA|SP2|PLS)-[0-9]+' native-oracle.txt; then exit 1; fi
+          grep -E '2026-[0-9]{2} PASS' native-oracle.txt
+          test "$(grep -Ec '2026-[0-9]{2} PASS' native-oracle.txt)" -eq 6
+      - name: Preserve native output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pocket-ledger-oracle-output
+          path: native-oracle.txt
