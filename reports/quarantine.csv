@@ -1,0 +1,3 @@
+tx_id,posted,merchant,category,kind,amount,original_id,reason
+ERR1,2026-09-31,Import error,,Expense,90,,day is out of range for month
+ERR2,2026-08-14,Import error,,Expense,-60,,Expected positive whole rupees

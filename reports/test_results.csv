@@ -1,0 +1,13 @@
+test,result
+Unique posting IDs,PASS
+Required category,PASS
+Positive magnitudes,PASS
+Valid ISO date,PASS
+Foreign keys,PASS
+Row accounting,PASS
+Six monthly controls,PASS
+Two budget breaches,PASS
+Cross-month refund,PASS
+Unknown spend,PASS
+Gross less refunds,PASS
+Calendar coverage,PASS

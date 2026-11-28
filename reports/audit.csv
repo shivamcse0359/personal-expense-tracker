@@ -1,0 +1,14 @@
+source_line,tx_id,rule
+3,T0002,Merchant lookup
+5,T0004,Normalised spelling
+9,T0008,Normalised spelling
+10,T0009,Merchant lookup
+24,T0023,Merchant lookup
+49,T0048,Merchant lookup
+68,T0067,Normalised spelling
+103,T0102,Kept unclassified
+156,T0155,Kept unclassified
+157,T0005,Repeated identical row
+158,T0032,Repeated identical row
+159,ERR1,Quarantined
+160,ERR2,Quarantined
