@@ -29,10 +29,11 @@ jobs:
           db_password="$(openssl rand -hex 12)"
           echo "::add-mask::$db_password"
           docker exec ledger-db createAppUser ledger "$db_password" FREEPDB1
+          docker exec -w /tmp ledger-db ln -s /project/sql sql
           docker exec -i -w /tmp ledger-db sqlplus -s -L "ledger/$db_password@localhost/FREEPDB1" <<'SQL' | tee native-oracle.txt
           SET PAGESIZE 100
           SET LINESIZE 200
-          @/project/sql/oracle/run.sql
+          @sql/oracle/run.sql
           EXIT SUCCESS
           SQL
           if grep -E '(^|[[:space:]])(ORA|SP2|PLS)-[0-9]+' native-oracle.txt; then exit 1; fi
