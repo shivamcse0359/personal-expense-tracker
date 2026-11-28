@@ -29,7 +29,7 @@ jobs:
           db_password="$(openssl rand -hex 12)"
           echo "::add-mask::$db_password"
           docker exec ledger-db createAppUser ledger "$db_password" FREEPDB1
-          docker exec -i -w /tmp ledger-db sqlplus -s -L "ledger/$db_password@localhost/FREEPDB1" <<'SQL' > native-oracle.txt
+          docker exec -i -w /tmp ledger-db sqlplus -s -L "ledger/$db_password@localhost/FREEPDB1" <<'SQL' | tee native-oracle.txt
           SET PAGESIZE 100
           SET LINESIZE 200
           @/project/sql/oracle/run.sql
