@@ -1,0 +1,6 @@
+Native Power BI Desktop export
+Workflow: https://github.com/shivamcse0359/personal-expense-tracker/actions/runs/46107764263
+
+155 transaction rows
+Monthly net in INR: Jun 2290, Jul 2785, Aug 4254, Sep 2760, Oct 4149, Nov 1085
+Refund points to transaction T0128.
