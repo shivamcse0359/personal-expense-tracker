@@ -7,6 +7,7 @@ Timings.fast()
 root=pathlib.Path.cwd()
 exe=pathlib.Path("C:/Program Files/Microsoft Power BI Desktop/bin/PBIDesktop.exe")
 out=root/"powerbi/PocketLedger.pbix"
+out.unlink(missing_ok=True)
 app=Application(backend="uia").start(f'"{exe}" "{root / "powerbi/PocketLedger.pbip"}"',wait_for_idle=False)
 desk=Desktop(backend="uia")
 def windows():
@@ -41,14 +42,7 @@ def ready():
     return None
 win=wait_for(ready,100,"the project report")
 win.set_focus()
-refresh=named(win,{"refresh"},{"Button","MenuItem","SplitButton"})
-if refresh:
-    click(refresh)
-    time.sleep(6)
-    for w in windows():
-        if w.window_text().lower()=="refresh":
-            close=wait_for(lambda:named(w,{"close"},{"Button"}),100,"refresh completion")
-            click(close)
+subprocess.run(["powershell.exe","-NoProfile","-File","refresh_model.ps1"],check=True,timeout=240)
 win.set_focus()
 keyboard.send_keys("{F12}")
 time.sleep(2)

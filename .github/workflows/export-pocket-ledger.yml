@@ -7,7 +7,7 @@ permissions:
 jobs:
   export:
     runs-on: windows-2022
-    timeout-minutes: 16
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -24,8 +24,9 @@ jobs:
           if (!(Test-Path 'C:\Program Files\Microsoft Power BI Desktop\bin\PBIDesktop.exe')) { throw 'Power BI Desktop executable missing after install' }
       - name: Refresh and export the Power BI project
         run: |
-          python -m pip install pywinauto
+          python -m pip install pywinauto pbixray
           python export_desktop.py
+          python verify_pbix.py
       - uses: actions/upload-artifact@v4
         with:
           name: PocketLedger-PowerBI
