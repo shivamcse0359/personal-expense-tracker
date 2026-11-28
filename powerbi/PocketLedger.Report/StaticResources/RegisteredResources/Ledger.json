@@ -1,0 +1,14 @@
+{
+  "name": "Pocket Ledger",
+  "dataColors": [
+    "#14685C",
+    "#C4774C",
+    "#5E809D",
+    "#CCAE60",
+    "#998AAF",
+    "#86927B"
+  ],
+  "background": "#FAF8F2",
+  "foreground": "#173D35",
+  "tableAccent": "#14685C"
+}

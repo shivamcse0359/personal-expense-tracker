@@ -1,0 +1,10 @@
+Oracle Database Free | SQL*Plus
+Run https://github.com/shivamcse0359/personal-expense-tracker/actions/runs/46105775399
+Verified source revision 660f07928f603a434610091f0fdc8a28ee83d85b
+
+2026-06 PASS   net=2290   WITHIN
+2026-07 PASS   net=2785   WITHIN
+2026-08 PASS   net=4254   BREACH
+2026-09 PASS   net=2760   WITHIN
+2026-10 PASS   net=4149   BREACH
+2026-11 PASS   net=1085   WITHIN
