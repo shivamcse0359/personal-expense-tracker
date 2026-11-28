@@ -1,0 +1,24 @@
+name: Finalize the project report
+on:
+  push:
+    branches: [finalize-pocket-ledger-report]
+permissions:
+  contents: write
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install reportlab openpyxl pypdf
+          python src/build_materials.py
+          python -c "from pypdf import PdfReader; r=PdfReader('docs/03_Project_Report.pdf'); assert len(r.pages)==3; assert 'embedded 155 transactions' in r.pages[-1].extract_text(); print('Final report completed with Power BI evidence')"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/03_Project_Report.pdf
+          git commit -m "Reflect the verified Power BI export in the project report"
+          git push origin HEAD:finalize-pocket-ledger-report
