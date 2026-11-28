@@ -1,0 +1,40 @@
+name: Export Pocket Ledger with Power BI Desktop
+on:
+  push:
+    branches: [export-pocket-ledger]
+permissions:
+  contents: write
+jobs:
+  export:
+    runs-on: windows-2022
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the verified Microsoft installer
+        shell: pwsh
+        run: |
+          $setup = Join-Path $env:RUNNER_TEMP 'PowerBI.exe'
+          curl.exe --fail --location --retry 2 'https://download.microsoft.com/download/8/8/0/880BCA75-79DD-466A-927D-1ABF1F5454B0/PBIDesktopSetup-2026-11_x64.exe' --output $setup
+          if ($LASTEXITCODE -or (Get-FileHash $setup -Algorithm SHA256).Hash -ne '89ACE9881D43A350E205C93DA9681A8211A521B2CCD63211E1BAF6020EFDCB85') { throw 'Installer download or checksum failed' }
+          $result = Start-Process -FilePath $setup -ArgumentList '-quiet','-norestart','ACCEPT_EULA=1' -Wait -PassThru
+          if ($result.ExitCode -notin 0,3010) { throw "Power BI setup exit $($result.ExitCode)" }
+          if (!(Test-Path 'C:\Program Files\Microsoft Power BI Desktop\bin\PBIDesktop.exe')) { throw 'Power BI Desktop executable missing after install' }
+      - name: Refresh and export the Power BI project
+        run: |
+          python -m pip install pywinauto
+          python export_desktop.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PocketLedger-PowerBI
+          path: powerbi/PocketLedger.pbix
+          if-no-files-found: error
+      - name: Stage verified native export
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add powerbi/PocketLedger.pbix
+          git commit -m "Add native Pocket Ledger Power BI report"
+          git push origin HEAD:export-pocket-ledger
