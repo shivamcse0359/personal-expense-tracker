@@ -1,0 +1,28 @@
+name: Check Power BI Desktop export environment
+on:
+  push:
+    branches: [check-desktop-export]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - name: Check for an interactive Windows user desktop and report authoring app
+        shell: pwsh
+        run: |
+          $session = [System.Diagnostics.Process]::GetCurrentProcess().SessionId
+          [bool]$interactive = [Environment]::UserInteractive
+          $path = Join-Path $env:ProgramFiles 'Microsoft Power BI Desktop\bin\PBIDesktop.exe'
+          $installed = Test-Path -LiteralPath $path
+          Add-Type -Namespace ExportCheck -Name Desktop -MemberDefinition @'
+          [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError=true)]
+          public static extern System.IntPtr OpenInputDesktop(uint flags, bool inherit, uint rights);
+          [System.Runtime.InteropServices.DllImport("user32.dll")]
+          public static extern bool CloseDesktop(System.IntPtr desktop);
+          '@
+          $handle = [ExportCheck.Desktop]::OpenInputDesktop(0,$false,1)
+          $visible = $handle -ne [IntPtr]::Zero
+          if ($visible) { [void][ExportCheck.Desktop]::CloseDesktop($handle) }
+          Write-Output "Desktop export probe: session=$session interactive=$interactive inputDesktop=$visible powerBiInstalled=$installed"
