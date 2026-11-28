@@ -1,0 +1,33 @@
+name: Verify final Power BI and submission files
+on:
+  push:
+    branches: [verify-pocket-ledger-package]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pbixray
+      - name: Check the native report against statement totals
+        run: |
+          python - <<'PY'
+          from pbixray import PBIXRay
+          r=PBIXRay('powerbi/PocketLedger.pbix')
+          print(r.tables)
+          t=r.get_table('Transactions')
+          print(t.shape, list(t.columns))
+          assert len(t)==155
+          t['month']=t['posted'].astype(str).str[:7]
+          t['net']=t['amount'].where(t['kind'].eq('Expense'),-t['amount'])
+          observed={k:int(v) for k,v in t.groupby('month')['net'].sum().items()}
+          expected=dict(zip(['2026-06','2026-07','2026-08','2026-09','2026-10','2026-11'],[2290,2785,4254,2760,4149,1085]))
+          print('PBIX monthly totals:',observed)
+          assert observed==expected
+          assert list(t[t.kind.eq('Refund')].original_id)==['T0128']
+          PY
