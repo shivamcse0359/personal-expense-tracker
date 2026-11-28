@@ -8,7 +8,7 @@ A pair of earphones cost ₹1,299 on 31 October. The refund arrived on 1 Novembe
 
 - Download the repository ZIP, extract it, and open [PocketLedger.html](PocketLedger.html). Select **Trace both entries**. It runs offline.
 - Explore the [three-page Power BI project](powerbi/PocketLedger.pbip) in Windows Power BI Desktop. Keep the neighbouring report and semantic model directories together. Refresh, check October and November, then save as PocketLedger.pbix. The native Desktop export is pending.
-- Run `python src/analysis.py` to regenerate the clean ledger, seven SQLite query tables, audit trail, 12 tests and reconciliation using only the Python standard library.
+- To recreate the synthetic input, run `python src/01_generate_data.py`. Run `python src/analysis.py` to regenerate the clean ledger, seven SQLite query tables, audit trail, 12 tests and reconciliation using only the Python standard library.
 - In an empty Oracle schema, use SQL*Plus from the project root and run `@sql/oracle/run.sql`. The [standalone SQL script](sql/oracle/Run_All.sql) also works without nested file paths. [Six-month native Oracle evidence](reports/Oracle_Verification.txt).
 
 ## What the sample shows
